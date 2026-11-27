@@ -15,11 +15,31 @@ El objetivo es presentar mis habilidades de forma profesional a visitantes, pote
 
 ## 💡 Características principales
 
-✔️ Secciones responsivas: Sobre mí, Proyectos, Tecnologías y Videos  
-✔️ Compatible con tema claro y oscuro  
-✔️ Listado dinámico de proyectos y videos  
-✔️ Buena experiencia de usuario y animaciones sutiles  
-✔️ Código organizado para crecer y mantener fácilmente
+✔️ Diseñado como un escritorio Hyprland: la Waybar lleva a cada sección y cada sección es un workspace  
+✔️ Ventanas en mosaico, lanzador tipo rofi (`/`) y atajos de teclado (`1`-`4`, `j`/`k` en proyectos)  
+✔️ Temas Catppuccin Mocha y Latte  
+✔️ Se adapta a móvil: las ventanas se apilan
+
+Los proyectos y videos se editan en `frontend/src/app/core/data/portafolio.ts`.
+
+---
+
+## ▶️ Cómo correrlo
+
+```sh
+# Backend, en http://localhost:8000
+cd backend
+uv venv venv && uv pip install --python venv/bin/python -r requirements.txt
+venv/bin/python manage.py migrate
+venv/bin/python manage.py sembrar_contenido  # contenido inicial; solo llena tablas vacías
+venv/bin/python manage.py createsuperuser    # tu usuario para entrar al panel en /auth/login
+venv/bin/python manage.py runserver
+
+# Frontend, en http://localhost:4200
+cd frontend
+npm install
+npm start
+```
 
 ---
 
