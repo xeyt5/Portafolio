@@ -1,0 +1,82 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 15rem;
+  font-family: 'JetBrainsMono NF', ui-monospace, monospace;
+  font-size: 0.85rem;
+  font-variant-ligatures: none;
+}
+
+.salida {
+  flex: 1;
+  height: 9rem;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.cmd {
+  margin-top: 0.35rem;
+  font-weight: 700;
+}
+
+.linea {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.6ch;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--surface1);
+  border-radius: 6px;
+  background: var(--mantle);
+}
+
+.linea:focus-within {
+  border-color: var(--mauve);
+}
+
+.linea input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+}
+
+.linea input::placeholder {
+  color: var(--dim);
+}
+
+.sugerencias {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.chip {
+  min-height: 2rem;
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: var(--surface0);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--mauve);
+  color: var(--crust);
+}
+
+@media (min-width: 1000px) and (min-height: 760px) {
+  :host {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .salida {
+    height: auto;
+  }
+}

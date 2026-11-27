@@ -1,0 +1,229 @@
+.yazi-cuerpo {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 0.5rem;
+}
+
+.lista {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.fila {
+  display: block;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.fila:hover {
+  background: var(--surface0);
+}
+
+.fila-nombre {
+  display: block;
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.fila-resumen {
+  display: block;
+  color: var(--subtext);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.fila.sel {
+  background: var(--blue);
+}
+
+.fila.sel .fila-nombre,
+.fila.sel .fila-resumen {
+  color: var(--crust);
+}
+
+.estado {
+  font-size: 0.8rem;
+}
+
+.readme {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.sin-captura {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 12rem;
+  height: 100%;
+  border: 1px solid var(--surface0);
+  border-radius: 6px;
+  background: var(--mantle);
+}
+
+.carpeta {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.titulo {
+  margin-bottom: 0.4rem;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.descripcion {
+  max-width: 60ch;
+  margin-bottom: 1rem;
+  font-size: 1.05rem;
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.1rem;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+}
+
+.meta > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1ch;
+}
+
+.meta dt {
+  flex: none;
+  width: 8rem;
+}
+
+.captura {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  border: 1px solid var(--surface1);
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--mantle);
+}
+
+.miniaturas {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.miniaturas button {
+  width: 6rem;
+  padding: 0;
+  border: 2px solid var(--surface0);
+  border-radius: 5px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.miniaturas button:hover {
+  border-color: var(--surface1);
+}
+
+.miniaturas button.sel {
+  border-color: var(--mauve);
+}
+
+.miniaturas img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+}
+
+.arbol {
+  font-size: 0.9rem;
+}
+
+@media (min-width: 1000px) {
+  .proy {
+    grid-template-columns: minmax(18rem, 0.3fr) minmax(0, 1fr);
+  }
+
+  .readme {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: 1.5rem;
+  }
+}
+
+/* la lista y la captura crecen hasta ocupar toda la ventana */
+@media (min-width: 1000px) and (min-height: 760px) {
+  .proy {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .lista li {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .fila {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    padding: 0.5rem 1rem;
+  }
+
+  .fila-nombre {
+    font-size: 1.15rem;
+  }
+
+  .fila-resumen {
+    font-size: 0.9rem;
+  }
+
+  .readme {
+    height: 100%;
+  }
+
+  .info {
+    align-self: center;
+  }
+
+  .titulo {
+    font-size: 2.6rem;
+  }
+
+  .descripcion {
+    font-size: 1.15rem;
+  }
+
+  .media {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .captura {
+    flex: 1;
+    min-height: 0;
+    aspect-ratio: auto;
+    object-fit: contain;
+  }
+}

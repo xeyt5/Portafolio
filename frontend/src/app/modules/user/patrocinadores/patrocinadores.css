@@ -1,0 +1,84 @@
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+h1 + p {
+  max-width: 75ch;
+  margin-top: 0.3rem;
+}
+
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  height: 100%;
+}
+
+.imagen {
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--mantle);
+}
+
+.imagen img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+}
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.marca {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.texto .btn {
+  margin-top: 0.4rem;
+}
+
+@media (min-width: 1000px) {
+  .patro {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .intro-win {
+    grid-column: 1 / -1;
+  }
+}
+
+/* las imágenes crecen hasta llenar la ventana sin recortarse */
+@media (min-width: 1000px) and (min-height: 760px) {
+  .patro {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .imagen {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .imagen img {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .texto {
+    flex: none;
+  }
+}

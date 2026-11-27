@@ -1,0 +1,26 @@
+<div class="fondo" (click)="cerrar()"></div>
+
+<div class="rofi" role="dialog" aria-modal="true" aria-label="Lanzador">
+  <label class="busqueda">
+    <span class="c-mauve" aria-hidden="true">&#xf002;</span>
+    <input #buscador type="text" placeholder="¿Qué quieres ver?" aria-label="Buscar" autocomplete="off" spellcheck="false"
+      [value]="consulta()" (input)="escribir(buscador.value)" />
+  </label>
+
+  <ul #lista class="lista">
+    @for (entrada of visibles(); track entrada.nombre; let i = $index) {
+      <li>
+        <button type="button" class="entrada" tabindex="-1" [class.sel]="i === indice()"
+          (mousemove)="indice.set(i)" (click)="ejecutar(entrada)">
+          <span class="icono" aria-hidden="true">{{ entrada.icono }}</span>
+          <span class="nombre">{{ entrada.nombre }}</span>
+          <span class="detalle">{{ entrada.detalle }}</span>
+        </button>
+      </li>
+    } @empty {
+      <li class="vacio c-dim">sin resultados</li>
+    }
+  </ul>
+
+  <p class="ayuda c-dim">Flechas para moverte · Enter para abrir · Esc para cerrar</p>
+</div>

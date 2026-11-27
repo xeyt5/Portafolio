@@ -1,0 +1,123 @@
+.player {
+  display: block;
+  width: 100%;
+  max-height: 55vh;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.75rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--crust);
+}
+
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.tarjeta {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.miniatura {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.miniatura img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: var(--surface0);
+}
+
+.play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: rgb(17 17 27 / 0.75);
+  color: #fff;
+  font-size: 1rem;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.12s linear;
+}
+
+.tarjeta:hover .play,
+.tarjeta:focus-visible .play,
+.sonando .play {
+  opacity: 1;
+}
+
+.nombre {
+  margin-top: 0.4rem;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+
+.vistas {
+  display: block;
+  font-size: 0.78rem;
+}
+
+.sonando .nombre {
+  color: var(--green);
+}
+
+:host {
+  display: block;
+}
+
+@media (min-width: 1000px) {
+  .lista {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* las portadas se ajustan al alto disponible sin recortarse (contain, no cover) */
+@media (min-width: 1000px) and (min-height: 760px) {
+  :host {
+    height: 100%;
+  }
+
+  .llena {
+    height: 100%;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .llena .tarjeta {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .llena .miniatura {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .llena .miniatura img {
+    height: 100%;
+    aspect-ratio: auto;
+    background: none;
+    object-fit: contain;
+    object-position: center bottom;
+  }
+}

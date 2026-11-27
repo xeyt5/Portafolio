@@ -1,0 +1,24 @@
+@if (actual(); as video) {
+  <iframe
+    class="player"
+    [src]="embed(video) | safeUrl"
+    [title]="video.titulo"
+    allow="autoplay; clipboard-write; encrypted-media; picture-in-picture"
+    allowfullscreen>
+  </iframe>
+}
+
+<ul class="lista" [class.llena]="!actual()">
+  @for (video of videos(); track video.id) {
+    <li>
+      <button type="button" class="tarjeta" [class.sonando]="actual()?.id === video.id" (click)="actual.set(video)">
+        <span class="miniatura">
+          <img [src]="'https://img.youtube.com/vi/' + video.id + '/mqdefault.jpg'" alt="" loading="lazy" width="320" height="180" />
+          <span class="play" aria-hidden="true">&#xf04b;</span>
+        </span>
+        <span class="nombre">{{ video.titulo }}</span>
+        <span class="vistas c-dim">{{ video.descripcion }}</span>
+      </button>
+    </li>
+  }
+</ul>

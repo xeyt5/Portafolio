@@ -1,0 +1,30 @@
+<div class="tile patro">
+  <app-window class="intro-win" titulo="Patrocinadores" tag="cat gracias.txt" principal>
+    <h1>Patrocinadores</h1>
+    <p class="c-sub">
+      Marcas que apoyan mi canal. Los enlaces son de patrocinador: si compras o te registras a través de ellos,
+      puedo recibir una comisión, y así ayudas a que siga haciendo videos.
+    </p>
+  </app-window>
+
+  @for (patrocinador of patrocinadores; track patrocinador.url) {
+    <app-window [titulo]="patrocinador.marca" [tag]="'curl ' + patrocinador.marca.toLowerCase()">
+      <article class="tarjeta">
+        <a class="imagen" [href]="patrocinador.url" target="_blank" rel="noopener sponsored" tabindex="-1" aria-hidden="true">
+          <img [src]="patrocinador.imagen" [alt]="patrocinador.alt" loading="lazy" />
+        </a>
+        <div class="texto">
+          <p class="c-mauve marca">{{ patrocinador.marca }}</p>
+          <h2>{{ patrocinador.nombre }}</h2>
+          <p class="c-sub">{{ patrocinador.descripcion }}</p>
+          <div class="etiquetas">
+            @for (detalle of patrocinador.detalles; track detalle) { <span class="etiqueta">{{ detalle }}</span> }
+          </div>
+          <a class="btn btn-main" [href]="patrocinador.url" target="_blank" rel="noopener sponsored">
+            {{ patrocinador.accion }} <span aria-hidden="true">&#xf08e;</span>
+          </a>
+        </div>
+      </article>
+    </app-window>
+  }
+</div>

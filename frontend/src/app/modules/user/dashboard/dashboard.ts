@@ -1,78 +1,64 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import  { RouterLink } from '@angular/router';
-import { SafeUrlPipe } from '../../../pipes/safe-url-pipe';
-import { url } from 'inspector';
-import { DashboardService } from 'app/core/services/dashboard/dashboard.service';
-
+import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { DashboardService } from '../../../core/services/dashboard/dashboard.service';
+import { REDES } from '../../../core/data/portafolio';
+import { Contenido } from '../../../core/services/contenido';
+import { AppWindow } from '../../../layout/window/window';
+import { Playlist } from '../../../layout/playlist/playlist';
+import { Terminal } from '../../../layout/terminal/terminal';
 
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
-  imports: [CommonModule, RouterLink, SafeUrlPipe],
+  imports: [RouterLink, AppWindow, Playlist, Terminal],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css'
+  styleUrl: './dashboard.css',
 })
 export class Dashboard {
-  private _dashboarService = inject(DashboardService)
-  private _cdr = inject(ChangeDetectorRef)
-  dashboard: any = null;
-  loading: boolean = true;
+  private dashboardService = inject(DashboardService);
 
-  ngOnInit(): void{
-    this._dashboarService.getDashboardData().subscribe({
-      next: res => {
-        this.dashboard = res.data.dashboard;
-        this.loading = false
-        this._cdr.detectChanges()
-      },
-      error: err => {
-        this.loading = false;
-        this._cdr.detectChanges()
-      }
-    })
-  }
+  readonly redes = REDES;
+  private contenido = inject(Contenido);
+  readonly estadisticas = this.contenido.estadisticas;
+  /** el primero de la lista es el destacado, se cambia reordenando desde el panel */
+  readonly destacado = computed(() => this.contenido.proyectos()[0] ?? null);
 
+  /** se usan mientras el backend no tenga foto ni descripción */
+  imagen = signal('perfil.webp');
+  bio = signal('Creo aplicaciones web y programas de escritorio, y hago videos en español para que cualquiera pueda empezar a usar Linux.');
 
-  videos = [
-    {
-      title: '¡Las 10 apps que no pueden faltar en tu Linux!',
-      description: '¡Hola a todos! Bienvenidos a mi canal. Hoy les traigo un video súper interesante sobre 10 apps para linux!!!',
-      url: 'https://www.youtube.com/embed/kEsILbeD13g'
-    },
-    {
-      title: 'Lo que Windows NO te permite hacer (pero Linux sí)',
-      description: 'Hola a todos! Bienvenidos a mi canal. Hoy les traigo un video súper interesante donde te muestro cosas que Windows no te permite hacer pero Linux sí!!!',
-      url: 'https://www.youtube.com/embed/EaMvGe8Nqzs'
-      
-    },
-    {
-      title: '¡Mira cómo Hyperland cambia tu Linux!',
-      description: '¡Hola a todos! Bienvenidos a mi canal. Hoy les traigo un video súper interesante sobre Hyperland, un gestor de ventanas para Linux que transformará tu experiencia visual!!!',
-      url: 'https://www.youtube.com/embed/oC4aE2Qc5tE'
-    }
-
+  readonly tecnologias = [
+    { logo: 'javascript', nombre: 'JavaScript' },
+    { logo: 'typescript', nombre: 'TypeScript' },
+    { logo: 'python', nombre: 'Python' },
+    { logo: 'bash', nombre: 'Bash' },
+    { logo: 'c', nombre: 'C' },
+    { logo: 'html5', nombre: 'HTML' },
+    { logo: 'css3', nombre: 'CSS' },
+    { logo: 'angular', nombre: 'Angular' },
+    { logo: 'django', nombre: 'Django' },
+    { logo: 'nodejs', nombre: 'Node.js' },
+    { logo: 'tailwindcss', nombre: 'Tailwind' },
+    { logo: 'bootstrap', nombre: 'Bootstrap' },
+    { logo: 'git', nombre: 'Git' },
+    { logo: 'github', nombre: 'GitHub' },
+    { logo: 'linux', nombre: 'Linux' },
+    { logo: 'mysql', nombre: 'MySQL' },
+    { logo: 'vscode', nombre: 'VS Code' },
+    { logo: 'postman', nombre: 'Postman' },
   ];
 
-  projects = [
-    {
-      title: 'Portafolio Personal',
-      description: 'Mi portafolio personal construido con Angular, TailwindCSS y Django. Muestra mis proyectos, habilidades y experiencia de una manera visualmente atractiva para que se mas facil para todos observar.',
-      image: 'cargando.avif',
-      url: ''
-    },
-    {
-      title: 'Blog de Tecnología',
-      description: 'Un blog de tecnología donde comparto mis conocimientos sobre Linux, programación y desarrollo web. Construido con Angular y TailwindCSS para una experiencia de usuario fluida.',
-      image: 'cargando.avif',
-      url: ''
-    },
-    {
-      title: 'Gestor de Tareas',
-      description: 'Una aplicación de gestión de tareas que me ayuda a organizar mi trabajo diario. Desarrollada con Angular para el frontend y Django para el backend donde pueden agregar diferentes tareas.',
-      image: 'cargando.avif',
-      url: ''
-    }
-  ]  
-
+  constructor() {
+    // solo en el navegador, en el prerender el perfil se quedaría fijo en el HTML
+    afterNextRender(() => {
+      this.dashboardService.getDashboardData().subscribe({
+        next: res => {
+          const { imagen, descripcion } = res.data.dashboard;
+          if (imagen) this.imagen.set(imagen);
+          if (descripcion) this.bio.set(descripcion);
+        },
+        // sin backend el workspace sigue funcionando con los textos por defecto
+        error: () => {},
+      });
+    });
+  }
 }

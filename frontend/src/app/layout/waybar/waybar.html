@@ -1,0 +1,33 @@
+<nav class="grupo" aria-label="Workspaces">
+  <button type="button" class="modulo logo" aria-label="Buscar en la página" title="Buscar (tecla /)"
+    (click)="escritorio.launcherAbierto.set(true)"><span class="c-mauve" aria-hidden="true">&#xf359;</span><span class="logo-texto">Buscar</span></button>
+
+  <div class="modulo workspaces">
+    @for (ws of workspaces; track ws.id; let i = $index) {
+      <a class="ws" [routerLink]="ws.link" routerLinkActive="activo" ariaCurrentWhenActive="page"
+        [title]="'Tecla ' + (i + 1)">
+        <span class="ws-num">{{ i + 1 }}</span>
+        <span class="ws-nombre">{{ ws.title }}</span>
+        <span class="ws-corto">{{ ws.corto || ws.title }}</span>
+        <span class="ws-icono" aria-hidden="true">{{ ws.icon }}</span>
+      </a>
+    }
+  </div>
+
+  <div class="modulo titulo mono" aria-hidden="true">{{ escritorio.programaActivo() }}</div>
+</nav>
+
+<div class="grupo">
+  <a class="modulo icono c-sub" [href]="redes.github" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">&#xf09b;</a>
+  <a class="modulo icono c-red" [href]="redes.youtube" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube">&#xf16a;</a>
+  <button type="button" class="modulo icono c-yellow" (click)="cambiarTema()"
+    [attr.aria-label]="oscuro() ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+    [title]="oscuro() ? 'Tema claro' : 'Tema oscuro'">{{ oscuro() ? '' : '' }}</button>
+  <time class="modulo reloj">
+    <span class="fecha c-sapphire">{{ fecha() }}</span>
+    <span class="c-blue">{{ hora() }}</span>
+  </time>
+  @if (auth.isLoggedIn()) {
+    <button type="button" class="modulo icono c-red" (click)="cerrarSesion()" aria-label="Cerrar sesión" title="Cerrar sesión">&#xf011;</button>
+  }
+</div>

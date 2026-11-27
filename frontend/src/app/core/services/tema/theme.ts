@@ -9,21 +9,13 @@ export class Theme {
 
   private platformId = inject(PLATFORM_ID);
 
-  private _isDarkTheme = new BehaviorSubject<boolean>(false);
+  private _isDarkTheme = new BehaviorSubject<boolean>(true);
   isDarkTheme$ = this._isDarkTheme.asObservable();
 
   constructor() {
     if (isPlatformBrowser(this.platformId)) {
-      this.initTheme();
+      this.setTheme(localStorage.getItem('theme') !== 'light');
     }
-  }
-
-  private initTheme(): void {
-    const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
-
-    const isDark = savedTheme ? savedTheme === 'dark' : prefersDark;
-    this.setTheme(isDark);
   }
 
   setTheme(isDark: boolean): void {

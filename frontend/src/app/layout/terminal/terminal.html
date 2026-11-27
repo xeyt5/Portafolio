@@ -1,0 +1,22 @@
+<div #salida class="salida" aria-live="polite">
+  @for (linea of lineas(); track $index) {
+    @if (linea.tipo === 'cmd') {
+      <p class="cmd"><span class="c-green">❯ </span>{{ linea.texto }}</p>
+    } @else {
+      <p [class.c-red]="linea.tipo === 'error'" [class.c-sub]="linea.tipo === 'salida'">{{ linea.texto }}</p>
+    }
+  }
+</div>
+
+<form class="linea" (submit)="$event.preventDefault(); ejecutar(campo.value); campo.value = ''">
+  <span class="c-green" aria-hidden="true">❯</span>
+  <input #campo type="text" aria-label="Escribe un comando" placeholder="escribe aquí..." autocomplete="off"
+    autocapitalize="off" spellcheck="false"
+    (keydown.arrowup)="recorrer($event, -1, campo)" (keydown.arrowdown)="recorrer($event, 1, campo)" />
+</form>
+
+<div class="sugerencias">
+  @for (sugerencia of sugerencias; track sugerencia) {
+    <button type="button" class="chip" (click)="ejecutar(sugerencia)">{{ sugerencia }}</button>
+  }
+</div>

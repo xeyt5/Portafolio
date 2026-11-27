@@ -1,0 +1,207 @@
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.avatar {
+  flex: none;
+  width: clamp(7.5rem, min(13vw, 24vh), 17rem);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface0);
+}
+
+.hero-texto {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+h1 {
+  font-size: clamp(2rem, 3.4vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.bio {
+  max-width: 44ch;
+  margin-top: 0.6rem;
+  font-size: 1.1rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.numeros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2.5rem;
+  margin-top: 1.5rem;
+}
+
+.numeros > div {
+  display: flex;
+  flex: 0 1 11rem;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.valor {
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.numeros dt {
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.destacado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+  align-items: center;
+}
+
+.destacado > div {
+  flex: 1 1 14rem;
+}
+
+.destacado h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.captura {
+  flex: 1 1 15rem;
+  min-width: 0;
+  max-width: 100%;
+  aspect-ratio: 5 / 4;
+  border: 1px solid var(--surface1);
+  border-radius: 6px;
+  object-fit: cover;
+  object-position: center;
+}
+
+.tecnologias {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.45rem 0.5rem;
+  font-size: 0.85rem;
+}
+
+.tecnologias li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* fondo claro fijo porque varios logos son negros y no se ven en el tema oscuro */
+.logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 5px;
+  background: #eff1f5;
+}
+
+.logo img {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+@media (min-width: 1000px) {
+  .inicio {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas:
+      'hero hero hero hero hero hero hero dest dest dest dest dest'
+      'tec tec tec tec sis sis sis sis vid vid vid vid';
+  }
+
+  .hero-win { grid-area: hero; }
+  .dest-win { grid-area: dest; }
+  .tec-win { grid-area: tec; }
+  .sis-win { grid-area: sis; }
+  .vid-win { grid-area: vid; }
+}
+
+/* las dos filas ocupan toda la pantalla y el contenido se reparte adentro */
+@media (min-width: 1000px) and (min-height: 760px) {
+  .inicio {
+    grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+
+  .hero-llena {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    min-height: 100%;
+    gap: 1rem;
+  }
+
+  .numeros {
+    justify-content: space-between;
+    margin-top: 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--surface0);
+  }
+
+  .valor {
+    font-size: 2.5rem;
+  }
+
+  .bio {
+    font-size: 1.2rem;
+  }
+
+  .destacado {
+    flex-wrap: nowrap;
+    align-items: stretch;
+    height: 100%;
+  }
+
+  .destacado > div {
+    display: flex;
+    flex: 1 1 42%;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .destacado h2 {
+    font-size: 2rem;
+  }
+
+  .captura {
+    flex: 1 1 58%;
+    aspect-ratio: auto;
+    height: 100%;
+  }
+
+  .tecnologias {
+    height: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .logo {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
+
+  .logo img {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+}

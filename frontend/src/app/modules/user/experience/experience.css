@@ -1,0 +1,119 @@
+.intro-llena {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  text-align: center;
+}
+
+.avatar {
+  width: clamp(7rem, 22vh, 15rem);
+  height: auto;
+  aspect-ratio: 1;
+  margin-bottom: 1rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface0);
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.intro {
+  margin: 0.3rem 0 1.5rem;
+}
+
+.commit {
+  position: relative;
+  display: flex;
+  gap: 1rem;
+  padding-bottom: 1.4rem;
+}
+
+.commit.ultimo {
+  padding-bottom: 0;
+}
+
+.commit::before {
+  content: '';
+  position: absolute;
+  top: 0.9rem;
+  bottom: -0.3rem;
+  left: calc(0.3rem - 1px);
+  width: 2px;
+  background: var(--surface1);
+}
+
+.commit.ultimo::before {
+  display: none;
+}
+
+.nodo {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: 0.45rem;
+  border-radius: 50%;
+  background: var(--peach);
+}
+
+.cuerpo {
+  min-width: 0;
+}
+
+.fecha {
+  font-size: 0.85rem;
+}
+
+.puesto {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+@media (min-width: 1000px) {
+  .exp {
+    grid-template-columns: minmax(0, 0.42fr) minmax(0, 1fr);
+  }
+}
+
+/* los puestos se reparten a lo alto de la ventana */
+@media (min-width: 1000px) and (min-height: 760px) {
+  .exp {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .log {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .commit {
+    padding-bottom: 0;
+  }
+
+  .commit::before {
+    bottom: -100vh;
+  }
+
+  .log {
+    overflow: hidden;
+  }
+
+  .puesto {
+    font-size: 1.3rem;
+  }
+}

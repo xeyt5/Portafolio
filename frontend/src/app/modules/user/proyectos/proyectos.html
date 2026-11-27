@@ -1,28 +1,87 @@
-<div class="text-center mb-14 py-6">
-  <h2 class="text-4xl sm:text-5xl font-bold tracking-tight text-gray-900 dark:text-white">
-    Proyectos Destacados
-  </h2>
-  <p class="mt-2 text-xs uppercase tracking-widest text-gray-400">Trabajos realizados</p>
-</div>
-<div class="max-w-6xl mx-auto px-4">
-  <div class="grid gap-6 mb-10 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 py-2">
-  @for (project of projects; track project) {
-    <div class="bg-gray-200 dark:bg-[#1e2130] rounded-2xl transition p-6 flex flex-col justify-between duration-300 hover:scale-[1.02] hover:ring-2 hover:ring-blue-400 dark:hover:ring-purple-500 shadow-lg dark:shadows-zinc-900/60 hover:shadow-2xl hover:translate-y-1">
-      <div>
-        <img
-        [src]="project.img"
-        [alt]="project.title"
-        loading="lazy"
-        class="rounded-xl mb-4 h-56 w-full object-cover border border-black"/>
-        <h2 class="text-black dark:text-white text-xl font-semibold mb-2">{{ project.title }}</h2>
-        <p class="text-black dark:text-white mb-4">{{ project.description }}</p>
-
-        <button (click)="openDialog(project)" class="text-white dark:text-black font-medium mt-auto inline-block text-center bg-black dark:bg-indigo-400 rounded-full px-4 py-2 hover:opacity-80  transition hover:bg-indigo-500 dark:hover:bg-indigo-500">
-            Ver proyecto
-          </button>
-      </div>
-      
+<div class="tile proy">
+  @if (proyectos().length) {
+  <app-window class="yazi" titulo="Mis proyectos" tag="yazi ~/proyectos" principal>
+    <div class="yazi-cuerpo">
+      <h1 class="sr-only">Mis proyectos</h1>
+      <ul class="lista">
+        @for (proyecto of proyectos(); track proyecto.slug) {
+          <li>
+            <button type="button" class="fila" [class.sel]="proyecto.slug === actual().slug"
+              [attr.aria-current]="proyecto.slug === actual().slug ? 'true' : null" (click)="abrir(proyecto)">
+              <span class="fila-nombre"><span aria-hidden="true">{{ proyecto.slug === actual().slug ? '' : '' }}</span> {{ proyecto.titulo }}</span>
+              <span class="fila-resumen">{{ proyecto.resumen }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+      <p class="estado c-dim">Proyecto {{ indice() + 1 }} de {{ proyectos().length }}</p>
     </div>
-}
+  </app-window>
+
+  <app-window class="vista" [titulo]="actual().titulo" [tag]="actual().slug + '/README.md'">
+    <article class="readme">
+      <div class="info">
+        <h2 class="titulo">{{ actual().titulo }}</h2>
+      <p class="descripcion">{{ actual().descripcion }}</p>
+
+      @if (actual().enlaces.length) {
+        <p class="enlaces">
+          @for (enlace of actual().enlaces; track enlace.url; let primero = $first) {
+            <a class="btn" [class.btn-main]="primero" [href]="enlace.url" target="_blank" rel="noopener">
+              {{ enlace.texto }} <span aria-hidden="true">&#xf08e;</span>
+            </a>
+          }
+        </p>
+      } @else {
+        <p class="c-dim enlaces">Por ahora no tiene enlace público.</p>
+      }
+
+      <dl class="meta">
+        @if (actual().plataformas; as plataformas) {
+          <div><dt class="c-sub">Funciona en</dt><dd>{{ plataformas }}</dd></div>
+        }
+        <div>
+          <dt class="c-sub">Hecho con</dt>
+          <dd class="etiquetas">
+            @for (tec of actual().stack; track tec) { <span class="etiqueta">{{ tec }}</span> }
+          </dd>
+        </div>
+      </dl>
+      </div>
+
+      <div class="media">
+      @if (actual().capturas.length) {
+        <img class="captura" [src]="actual().capturas[captura()].src" [alt]="actual().capturas[captura()].alt" />
+        @if (actual().capturas.length > 1) {
+          <div class="miniaturas">
+            @for (imagen of actual().capturas; track imagen.src; let i = $index) {
+              <button type="button" [class.sel]="i === captura()" (click)="captura.set(i)"
+                [attr.aria-label]="'Ver imagen ' + (i + 1)" [attr.aria-current]="i === captura() ? 'true' : null">
+                <img [src]="imagen.src" alt="" loading="lazy" />
+              </button>
+            }
+          </div>
+        }
+
+      } @else {
+        <div class="sin-captura">
+          <span class="carpeta c-blue" aria-hidden="true">&#xf07c;</span>
+          @if (actual().arbol; as arbol) {
+            <pre class="arbol mono"><span class="c-blue">{{ actual().slug }}/</span>
+@for (carpeta of arbol; track carpeta; let ultimo = $last) {<span class="c-dim">{{ ultimo ? '└── ' : '├── ' }}</span><span class="c-blue">{{ carpeta }}</span>
+}</pre>
+          } @else {
+            <p class="mono c-dim">~/proyectos/{{ actual().slug }}</p>
+          }
+        </div>
+      }
+      </div>
+    </article>
+  </app-window>
+  } @else {
+    <app-window titulo="Mis proyectos" tag="yazi ~/proyectos" principal>
+      <h1 class="sr-only">Mis proyectos</h1>
+      <p class="c-dim">Todavía no hay proyectos publicados.</p>
+    </app-window>
+  }
 </div>
-  </div>
