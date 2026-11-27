@@ -1,71 +1,48 @@
-from rest_framework.decorators import api_view, parser_classes
-from rest_framework.response import Response
+from django.db.models import Max
+from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
-from .models import Proyectos, ProyectoImagen
-from .serializers import ProyectosSerializer
-from django.conf import settings
-from pathlib import Path
-import uuid
-from PIL import Image
+from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
+from rest_framework.parsers import MultiPartParser
+from rest_framework.response import Response
 
-# Create your views here.
+from config.imagenes import procesar_imagen
+from config.vistas import OrdenableViewSet
 
+from .models import ProyectoImagen, Proyectos
+from .serialize import ProyectosSerializer
 
-def ProcesarImagen(imagen_file, carpeta='proyectos'):
-    img = Image.open(imagen_file)
-    if img.mode in ('RGBA', 'LA'):
-        img = img.convert('RGB')
-    max_width = 1280
-    if img.width > max_width:
-        ratio = max_width / img.width
-        img = img.resize((max_width, int(img.height * ratio)), Image.LANCZOS)
-    img_uuid = f"{uuid.uuid4()}.webp"
-    img_path = Path(settings.MEDIA_ROOT) / carpeta / img_uuid
-    img_path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(img_path, format='WEBP', quality=80)
-    return f"{carpeta}/{img_uuid}"
+MAXIMO_IMAGENES = 3
 
 
-@api_view(['GET'])
-def proyectos_list(request):
-    proyectos = Proyectos.objects.all()
-    serializer = ProyectosSerializer(proyectos, many=True)
-    return Response({
-        "status": True,
-        "data": {"proyectos": serializer.data}
-    }, status=status.HTTP_200_OK)
+class ProyectosViewSet(OrdenableViewSet):
+    queryset = Proyectos.objects.prefetch_related('imagenes')
+    serializer_class = ProyectosSerializer
 
+    @action(detail=True, methods=['post'], url_path='imagenes', parser_classes=[MultiPartParser])
+    def subir_imagen(self, request, pk=None):
+        proyecto = self.get_object()
+        archivo = request.FILES.get('imagen')
+        if not archivo:
+            raise ValidationError({'imagen': 'Falta la imagen.'})
+        if proyecto.imagenes.count() >= MAXIMO_IMAGENES:
+            raise ValidationError({'imagen': f'Máximo {MAXIMO_IMAGENES} imágenes por proyecto.'})
 
-@api_view(['POST'])
-@parser_classes([MultiPartParser, FormParser])
-def proyectos_create(request):
-    imagenes = request.FILES.getlist('imagenes')  # lista de archivos
+        ultimo = proyecto.imagenes.aggregate(maximo=Max('orden'))['maximo']
+        ProyectoImagen.objects.create(
+            proyecto=proyecto,
+            imagen=procesar_imagen(archivo, 'proyectos'),
+            alt=request.data.get('alt', '')[:255],
+            orden=0 if ultimo is None else ultimo + 1,
+        )
+        return Response(self._actualizado(proyecto.pk), status=status.HTTP_201_CREATED)
 
-    if len(imagenes) > 3:
-        return Response({"error": "Máximo 3 imágenes por proyecto"}, status=status.HTTP_400_BAD_REQUEST)
+    @action(detail=True, methods=['delete'], url_path=r'imagenes/(?P<imagen_id>\d+)')
+    def borrar_imagen(self, request, pk=None, imagen_id=None):
+        proyecto = self.get_object()
+        get_object_or_404(ProyectoImagen, pk=imagen_id, proyecto=proyecto).delete()
+        return Response(self._actualizado(proyecto.pk))
 
-    serializer = ProyectosSerializer(data=request.data)
-    if serializer.is_valid():
-        proyecto = serializer.save()
-
-        for i, image_file in enumerate(imagenes):
-            try:
-                ruta = ProcesarImagen(image_file)
-                ProyectoImagen.objects.create(proyecto=proyecto, imagen=ruta, orden=i)
-            except Exception as e:
-                print(f"Error procesando imagen {i}: {e}")
-
-        return Response({
-            "status": True,
-            "data": {"proyecto": ProyectosSerializer(proyecto, context={'request': request}).data}
-        }, status=status.HTTP_201_CREATED)
-
-    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-    
-@api_view(['DELETE'])
-def eliminar_proyeto(request, proyecto_id):
-    try:
-        proyecto = Proyectos.objects.get(id=proyecto_id)
-    except Proyectos.DoesNotExist:
-        return Response({"error": "proyecto no encontrado"}, status=status.HTTP_404_NOT_FOUND)
+    def _actualizado(self, pk):
+        # se consulta de nuevo porque la instancia tiene en caché las imágenes anteriores
+        return self.get_serializer(self.get_queryset().get(pk=pk)).data

@@ -24,4 +24,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/auth/', include('auth_app.urls')),
     path('api/', include('dashboard.urls')),
+    path('api/', include('proyectos.urls')),
+    path('api/', include('experiencia.urls')),
+    path('api/', include('social.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
