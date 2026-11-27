@@ -1,0 +1,87 @@
+<app-window [titulo]="titulo()" [tag]="tag()" [principal]="principal()">
+  <div class="adm">
+    @if (cargando()) {
+      <p class="c-dim">cargando...</p>
+    } @else if (editando() === null) {
+      <div class="adm-barra">
+        <button type="button" class="btn btn-main" (click)="nuevo()"><span aria-hidden="true">&#xf067;</span> agregar {{ nombreSingular() }}</button>
+        @if (sitio()) {
+          <a class="btn" [routerLink]="sitio()"><span aria-hidden="true">&#xf06e;</span> ver en el sitio</a>
+        }
+      </div>
+
+      @if (filas().length) {
+        <ul class="adm-lista">
+          @for (fila of filas(); track fila.id; let i = $index; let primero = $first; let ultimo = $last) {
+            <li class="adm-fila">
+              <div class="adm-fila-texto">
+                <span class="adm-fila-nombre">{{ nombre(fila) }}</span>
+                @if (detalle(fila); as texto) {
+                  <span class="adm-fila-detalle">{{ texto }}</span>
+                }
+              </div>
+              <div class="adm-fila-acciones">
+                <button type="button" class="adm-icono" [disabled]="primero" (click)="mover(i, -1)"
+                  [attr.aria-label]="'Subir ' + nombre(fila)" title="Subir">&#xf062;</button>
+                <button type="button" class="adm-icono" [disabled]="ultimo" (click)="mover(i, 1)"
+                  [attr.aria-label]="'Bajar ' + nombre(fila)" title="Bajar">&#xf063;</button>
+                <button type="button" class="adm-icono" (click)="editar(fila)"
+                  [attr.aria-label]="'Editar ' + nombre(fila)" title="Editar">&#xf040;</button>
+                <button type="button" class="adm-icono adm-peligro" (click)="eliminar(fila)"
+                  [attr.aria-label]="'Eliminar ' + nombre(fila)" title="Eliminar">&#xf1f8;</button>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else if (!error()) {
+        <p class="c-dim">Todavía no hay nada aquí.</p>
+      }
+    } @else {
+      <form class="adm-form" (ngSubmit)="guardar()" novalidate>
+        <h2 class="adm-form-titulo c-mauve">{{ editando() === 'nuevo' ? 'Agregar' : 'Editar' }} {{ nombreSingular() }}</h2>
+
+        @for (campo of campos(); track campo.clave) {
+          <div class="adm-campo">
+            <label [attr.for]="recurso() + '-' + campo.clave">
+              {{ campo.etiqueta }}
+              @if (campo.opcional) { <span class="c-dim">(opcional)</span> }
+            </label>
+
+            @switch (campo.tipo) {
+              @case ('area') {
+                <textarea class="campo" rows="4" [id]="recurso() + '-' + campo.clave" [name]="campo.clave"
+                  [(ngModel)]="borrador[campo.clave]"></textarea>
+              }
+              @case ('color') {
+                <div class="adm-color">
+                  <select class="campo" [id]="recurso() + '-' + campo.clave" [name]="campo.clave"
+                    [(ngModel)]="borrador[campo.clave]">
+                    @for (color of colores; track color.valor) {
+                      <option [value]="color.valor">{{ color.nombre }}</option>
+                    }
+                  </select>
+                  <span [class]="borrador[campo.clave]" aria-hidden="true">&#xf111;</span>
+                </div>
+              }
+              @default {
+                <input class="campo" type="text" [id]="recurso() + '-' + campo.clave" [name]="campo.clave"
+                  [(ngModel)]="borrador[campo.clave]" />
+              }
+            }
+
+            @if (campo.ayuda) { <p class="adm-ayuda">{{ campo.ayuda }}</p> }
+            @if (erroresCampo()[campo.clave]; as mensaje) { <p class="adm-error-campo" role="alert">{{ mensaje }}</p> }
+          </div>
+        }
+
+        <div class="adm-barra">
+          <button type="submit" class="btn btn-main" [disabled]="guardando()">{{ guardando() ? 'guardando...' : 'guardar' }}</button>
+          <button type="button" class="btn" (click)="cancelar()">cancelar</button>
+        </div>
+      </form>
+    }
+
+    @if (error()) { <p class="adm-error" role="alert">{{ error() }}</p> }
+    <p class="adm-estado" role="status">{{ estado() }}</p>
+  </div>
+</app-window>

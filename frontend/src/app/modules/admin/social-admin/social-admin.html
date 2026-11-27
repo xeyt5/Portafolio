@@ -1,1 +1,9 @@
-<p>social-admin works!</p>
+<div class="tile tile-admin social-admin">
+  <h1 class="sr-only">Editar mi canal</h1>
+  <app-editor-lista titulo="Números del canal" tag="btop --config" recurso="social/estadisticas" singular="el número"
+    claveNombre="valor" claveDetalle="texto" sitio="/social" [campos]="camposEstadistica" principal />
+  <app-editor-lista titulo="Videos destacados" tag="mpv --playlist" recurso="social/videos" singular="el video"
+    claveDetalle="descripcion" [campos]="camposVideo" />
+  <app-editor-lista titulo="Historia del canal" tag="journalctl --edit" recurso="social/hitos" singular="el hito"
+    claveDetalle="fecha" [campos]="camposHito" />
+</div>

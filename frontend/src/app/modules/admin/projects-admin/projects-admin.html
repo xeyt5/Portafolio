@@ -1,1 +1,131 @@
-<p>projects-admin works!</p>
+<div class="tile tile-admin proy-admin">
+  <h1 class="sr-only">Editar proyectos</h1>
+
+  <app-window titulo="Mis proyectos" tag="yazi ~/proyectos" principal>
+    <div class="adm">
+      <div class="adm-barra">
+        <button type="button" class="btn btn-main" (click)="nuevo()"><span aria-hidden="true">&#xf067;</span> nuevo</button>
+        <a class="btn" routerLink="/proyectos"><span aria-hidden="true">&#xf06e;</span> ver en el sitio</a>
+      </div>
+
+      @if (cargando()) {
+        <p class="c-dim">cargando...</p>
+      } @else if (proyectos().length) {
+        <ul class="adm-lista">
+          @for (proyecto of proyectos(); track proyecto.id; let i = $index; let primero = $first; let ultimo = $last) {
+            <li class="adm-fila" [class.sel]="proyecto.id === seleccion()">
+              <button type="button" class="adm-fila-texto adm-fila-boton" (click)="elegir(proyecto)"
+                [attr.aria-current]="proyecto.id === seleccion() ? 'true' : null">
+                <span class="adm-fila-nombre">{{ proyecto.titulo }}</span>
+                <span class="adm-fila-detalle">{{ proyecto.resumen }}</span>
+              </button>
+              <div class="adm-fila-acciones">
+                <button type="button" class="adm-icono" [disabled]="primero" (click)="mover(i, -1)"
+                  [attr.aria-label]="'Subir ' + proyecto.titulo" title="Subir">&#xf062;</button>
+                <button type="button" class="adm-icono" [disabled]="ultimo" (click)="mover(i, 1)"
+                  [attr.aria-label]="'Bajar ' + proyecto.titulo" title="Bajar">&#xf063;</button>
+                <button type="button" class="adm-icono adm-peligro" (click)="eliminar(proyecto)"
+                  [attr.aria-label]="'Eliminar ' + proyecto.titulo" title="Eliminar">&#xf1f8;</button>
+              </div>
+            </li>
+          }
+        </ul>
+        <p class="adm-ayuda">El primero de la lista aparece como proyecto destacado en el inicio.</p>
+      } @else if (!error()) {
+        <p class="c-dim">Todavía no hay proyectos.</p>
+      }
+    </div>
+  </app-window>
+
+  <app-window titulo="Ficha del proyecto" [tag]="tagFicha()">
+    @if (seleccion() === null) {
+      <p class="c-dim">{{ error() || 'Elige un proyecto o crea uno nuevo.' }}</p>
+    } @else {
+      <form class="adm-form ficha" (ngSubmit)="guardar()" novalidate>
+        <h2 class="adm-form-titulo c-mauve">{{ seleccion() === 'nuevo' ? 'Nuevo proyecto' : borrador.titulo || 'Sin título' }}</h2>
+
+        <div class="adm-campo">
+          <label for="p-titulo">Título</label>
+          <input id="p-titulo" class="campo" type="text" name="titulo" [(ngModel)]="borrador.titulo" />
+          @if (erroresCampo()['titulo']; as m) { <p class="adm-error-campo" role="alert">{{ m }}</p> }
+        </div>
+
+        <div class="adm-campo">
+          <label for="p-resumen">Resumen <span class="c-dim">(una línea, para la lista)</span></label>
+          <input id="p-resumen" class="campo" type="text" name="resumen" [(ngModel)]="borrador.resumen" />
+          @if (erroresCampo()['resumen']; as m) { <p class="adm-error-campo" role="alert">{{ m }}</p> }
+        </div>
+
+        <div class="adm-campo ancho">
+          <label for="p-descripcion">Descripción</label>
+          <textarea id="p-descripcion" class="campo" rows="4" name="descripcion" [(ngModel)]="borrador.descripcion"></textarea>
+          @if (erroresCampo()['descripcion']; as m) { <p class="adm-error-campo" role="alert">{{ m }}</p> }
+        </div>
+
+        <div class="adm-campo">
+          <label for="p-stack">Hecho con <span class="c-dim">(separado por comas)</span></label>
+          <input id="p-stack" class="campo" type="text" name="stack" [(ngModel)]="borrador.stack" placeholder="Angular, Django" />
+          @if (erroresCampo()['stack']; as m) { <p class="adm-error-campo" role="alert">{{ m }}</p> }
+        </div>
+
+        <div class="adm-campo">
+          <label for="p-plataformas">Funciona en <span class="c-dim">(opcional)</span></label>
+          <input id="p-plataformas" class="campo" type="text" name="plataformas" [(ngModel)]="borrador.plataformas" placeholder="Linux y Windows" />
+          @if (erroresCampo()['plataformas']; as m) { <p class="adm-error-campo" role="alert">{{ m }}</p> }
+        </div>
+
+        <fieldset class="adm-campo ancho">
+          <legend>Enlaces</legend>
+          @for (enlace of borrador.enlaces; track $index; let i = $index) {
+            <div class="enlace">
+              <input class="campo" type="text" [name]="'enlace-texto-' + i" [(ngModel)]="enlace.texto"
+                placeholder="Texto del botón" [attr.aria-label]="'Texto del enlace ' + (i + 1)" />
+              <input class="campo" type="url" [name]="'enlace-url-' + i" [(ngModel)]="enlace.url"
+                placeholder="https://..." [attr.aria-label]="'Dirección del enlace ' + (i + 1)" />
+              <button type="button" class="adm-icono adm-peligro" (click)="quitarEnlace(i)"
+                [attr.aria-label]="'Quitar enlace ' + (i + 1)" title="Quitar">&#xf00d;</button>
+            </div>
+          }
+          <button type="button" class="btn agregar" (click)="agregarEnlace()"><span aria-hidden="true">&#xf067;</span> agregar enlace</button>
+          @if (erroresCampo()['enlaces']; as m) { <p class="adm-error-campo" role="alert">{{ m }}</p> }
+        </fieldset>
+
+        <div class="adm-campo ancho">
+          <span class="etiqueta-campo">Capturas <span class="c-dim">(hasta {{ maximoImagenes }})</span></span>
+          @if (actual(); as proyecto) {
+            <div class="capturas">
+              @for (imagen of proyecto.imagenes; track imagen.id) {
+                <div class="captura">
+                  <img [src]="imagen.imagen" [alt]="imagen.alt || 'Captura de ' + proyecto.titulo" />
+                  <button type="button" class="adm-icono adm-peligro" (click)="quitarImagen(imagen)"
+                    aria-label="Quitar esta captura" title="Quitar">&#xf1f8;</button>
+                </div>
+              }
+              @if (proyecto.imagenes.length < maximoImagenes) {
+                <label class="subir" [class.ocupado]="subiendo()">
+                  <input class="sr-only" type="file" accept="image/*" [disabled]="subiendo()" (change)="subirImagen($event)" />
+                  <span aria-hidden="true">&#xf067;</span>
+                  {{ subiendo() ? 'subiendo...' : 'agregar captura' }}
+                </label>
+              }
+            </div>
+          } @else {
+            <p class="adm-ayuda">Guarda el proyecto primero y después podrás agregarle capturas.</p>
+          }
+        </div>
+
+        <div class="adm-campo ancho">
+          <label for="p-arbol">Carpetas <span class="c-dim">(opcional, se muestran si no hay capturas)</span></label>
+          <input id="p-arbol" class="campo" type="text" name="arbol" [(ngModel)]="borrador.arbol" placeholder="waybar/, themes/" />
+          @if (erroresCampo()['arbol']; as m) { <p class="adm-error-campo" role="alert">{{ m }}</p> }
+        </div>
+
+        <div class="adm-barra ancho pie">
+          <button type="submit" class="btn btn-main" [disabled]="guardando()">{{ guardando() ? 'guardando...' : 'guardar' }}</button>
+          @if (error()) { <p class="adm-error" role="alert">{{ error() }}</p> }
+          <p class="adm-estado" role="status">{{ estado() }}</p>
+        </div>
+      </form>
+    }
+  </app-window>
+</div>

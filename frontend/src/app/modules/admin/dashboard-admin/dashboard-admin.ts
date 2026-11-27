@@ -1,71 +1,108 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { DashboardService } from '../../../core/services/dashboard/dashboard.service';
-import { Observable } from 'rxjs';
-import { CommonModule } from '@angular/common';
+import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { DashboardService } from '../../../core/services/dashboard/dashboard.service';
+import { leerErrores } from '../../../core/services/contenido';
+import { AppWindow } from '../../../layout/window/window';
+
+interface Perfil {
+  descripcion: string;
+  imagen: string | null;
+}
 
 @Component({
   selector: 'app-dashboard-admin',
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule, AppWindow, RouterLink],
   templateUrl: './dashboard-admin.html',
   styleUrl: './dashboard-admin.css'
 })
 export class DashboardAdmin implements OnInit {
-  private _dashboardService = inject(DashboardService);
-  private _cdr = inject(ChangeDetectorRef);
-  descripcionEdit: string = '';
-  editar: boolean = false;
-  dashboard: any = null;
-  loading: boolean = true;
-  imagenFile: File | null = null;
-  
+  private dashboardService = inject(DashboardService);
+
+  readonly maximo = 255;
+
+  perfil = signal<Perfil | null>(null);
+  cargando = signal(true);
+  guardando = signal(false);
+  editando = signal(false);
+  error = signal('');
+  estado = signal('');
+  vistaPrevia = signal<string | null>(null);
+
+  descripcion = signal('');
+  private imagenFile: File | null = null;
+
+  foto = computed(() => this.vistaPrevia() || this.perfil()?.imagen || 'perfil.webp');
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.soltarVistaPrevia());
+  }
+
   ngOnInit(): void {
-      this._dashboardService.getDashboardData().subscribe({
+    this.dashboardService.getDashboardData().subscribe({
       next: res => {
-        this.dashboard = res.data.dashboard;
-        this.loading = false;
-        this._cdr.detectChanges(); 
+        this.perfil.set(res.data.dashboard);
+        this.cargando.set(false);
       },
-      error: err => {
-        console.error('Error fetching dashboard data', err);
-        this.loading = false;
-        this._cdr.detectChanges(); 
-      }
+      error: (error: HttpErrorResponse) => {
+        this.error.set(leerErrores(error).general);
+        this.cargando.set(false);
+      },
     });
   }
 
-  Editar(): void{
-    this.descripcionEdit = this.dashboard?.descripcion || '';
-    this.editar = true;
+  editar(): void {
+    this.descripcion.set(this.perfil()?.descripcion ?? '');
+    this.error.set('');
+    this.estado.set('');
+    this.editando.set(true);
   }
 
-  cancelarEdicion(): void {
-    this.editar = false;
+  cancelar(): void {
+    this.soltarVistaPrevia();
+    this.imagenFile = null;
+    this.error.set('');
+    this.editando.set(false);
   }
 
-  onImageSeleccionada(event: Event): void{
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]){
-      this.imagenFile = input.files[0];
-    }
+  elegirImagen(evento: Event): void {
+    const archivo = (evento.target as HTMLInputElement).files?.[0];
+    if (!archivo) return;
+    this.soltarVistaPrevia();
+    this.imagenFile = archivo;
+    this.vistaPrevia.set(URL.createObjectURL(archivo));
   }
 
-  guardarEdicion(): void {
-    const formData = new FormData();
-    formData.append('descripcion', this.descripcionEdit);
+  guardar(): void {
+    if (this.guardando()) return;
+    this.guardando.set(true);
+    this.error.set('');
 
-    if (this.imagenFile){
-      formData.append('imagen', this.imagenFile);
-    }
+    const datos = new FormData();
+    datos.append('descripcion', this.descripcion());
+    if (this.imagenFile) datos.append('imagen', this.imagenFile);
 
-    this._dashboardService.updateDashboardData(formData).subscribe({
-      next: res =>{
-        this.dashboard = res.data.dashboard;
-        this.editar = false;
-        this._cdr.detectChanges();
-        window.location.reload();
+    this.dashboardService.updateDashboardData(datos).subscribe({
+      next: res => {
+        this.perfil.set(res.data.dashboard);
+        this.soltarVistaPrevia();
+        this.imagenFile = null;
+        this.guardando.set(false);
+        this.editando.set(false);
+        this.estado.set('Guardado. Ya se ve en el sitio.');
       },
-      error: err => console.error("error al guardar", err)
-    })
+      error: (error: HttpErrorResponse) => {
+        const errores = leerErrores(error);
+        this.error.set(errores.campos['imagen'] ?? errores.campos['descripcion'] ?? errores.general);
+        this.guardando.set(false);
+      },
+    });
+  }
+
+  private soltarVistaPrevia(): void {
+    const url = this.vistaPrevia();
+    if (url) URL.revokeObjectURL(url);
+    this.vistaPrevia.set(null);
   }
 }
