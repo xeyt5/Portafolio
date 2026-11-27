@@ -1,6 +1,7 @@
 # Backend (Django)
 backend/venv/
-backend/__pycache__/
+__pycache__/
+*.py[cod]
 backend/*.pyc
 backend/*.pyo
 backend/*.pyd
