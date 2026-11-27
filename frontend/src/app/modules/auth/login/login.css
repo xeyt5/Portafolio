@@ -1,0 +1,198 @@
+/*
+ * pantalla de bloqueo estilo hyprlock: wallpaper con blur, reloj grande arriba
+ * y abajo la foto con los campos redondeados, sin ventanas ni tarjeta
+ */
+.lock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  min-height: 100dvh;
+  padding: clamp(2.5rem, 11vh, 7rem) 1rem 2rem;
+  background: rgb(17 17 27 / 0.35);
+  backdrop-filter: blur(10px) saturate(1.2);
+  animation: aparecer 0.25s ease-out;
+}
+
+:host-context(html.light) .lock {
+  background: rgb(239 241 245 / 0.35);
+}
+
+.tiempo {
+  text-align: center;
+  color: var(--text);
+  text-shadow: 0 2px 16px rgb(17 17 27 / 0.45);
+}
+
+:host-context(html.light) .tiempo {
+  text-shadow: 0 2px 16px rgb(239 241 245 / 0.7);
+}
+
+.reloj {
+  display: block;
+  min-height: 1em;
+  font-size: clamp(4.5rem, 16vw, 9rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.fecha {
+  min-height: 1.5em;
+  margin-top: 0.4rem;
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+}
+
+.fecha::first-letter {
+  text-transform: uppercase;
+}
+
+.acceso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(20rem, 100%);
+}
+
+.avatar {
+  width: 6.5rem;
+  height: 6.5rem;
+  margin-bottom: 1.1rem;
+  border: 3px solid var(--mauve);
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--surface0);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+}
+
+/* igual que el input-field de hyprlock, el borde cambia según el estado */
+.pastilla {
+  width: 100%;
+  height: 3rem;
+  padding: 0 1.4rem;
+  border: 3px solid var(--surface1);
+  border-radius: 999px;
+  outline: none;
+  background: rgb(from var(--base) r g b / 0.82);
+  color: var(--text);
+  text-align: center;
+  transition: border-color 0.15s;
+}
+
+.pastilla::placeholder {
+  color: var(--dim);
+  font-style: italic;
+}
+
+.pastilla:focus {
+  border-color: var(--mauve);
+}
+
+.formulario.mayus .pastilla:focus {
+  border-color: var(--yellow);
+}
+
+.formulario.error .pastilla {
+  border-color: var(--red);
+}
+
+.verificando .pastilla {
+  border-color: var(--blue);
+  animation: latido 1s ease-in-out infinite;
+}
+
+/* espacio a los lados de la contraseña para que quede centrada con el botón */
+.clave {
+  position: relative;
+}
+
+.clave .pastilla {
+  padding: 0 3.2rem;
+}
+
+.entrar {
+  position: absolute;
+  top: 50%;
+  right: 0.45rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--mauve);
+  color: var(--crust);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.entrar:hover:not(:disabled) {
+  background: var(--blue);
+}
+
+.entrar:disabled {
+  background: var(--surface1);
+  cursor: progress;
+}
+
+/* reserva la línea del mensaje para que el contenido no salte */
+.aviso {
+  min-height: 1.6em;
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  text-shadow: 0 1px 8px rgb(17 17 27 / 0.5);
+}
+
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  color: var(--subtext);
+  font-size: 0.85rem;
+  text-decoration: none;
+}
+
+.volver:hover {
+  color: var(--mauve);
+}
+
+.sacudir-a {
+  animation: sacudir-a 0.32s ease-in-out;
+}
+
+.sacudir-b {
+  animation: sacudir-b 0.32s ease-in-out;
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes latido {
+  50% {
+    opacity: 0.65;
+  }
+}
+
+/* dos animaciones iguales, alternar el nombre reinicia la animación en cada error */
+@keyframes sacudir-a {
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+
+@keyframes sacudir-b {
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}

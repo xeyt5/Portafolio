@@ -1,47 +1,36 @@
-import { Injectable, inject, PLATFORM_ID, signal, Inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, of, switchMap, tap } from 'rxjs';
-import { Router } from '@angular/router';
-import { response } from 'express';
+import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
+import { Observable, tap } from 'rxjs';
+import { environment } from '../../../../environments/environment';
+
+export interface Usuario {
+  id: number;
+  email: string;
+  username: string;
+  is_staff: boolean;
+  is_superuser: boolean;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-
   private http = inject(HttpClient);
-  private baseUrl = 'http://localhost:8000';
+  private enNavegador = isPlatformBrowser(inject(PLATFORM_ID));
+  private baseUrl = `${environment.apiUrl}/api/auth`;
 
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
+  currentUser = signal<Usuario | null>(null);
 
-  currentUser = signal<any>(null);
-
-
-  private sendRequest(
-    url: string,
-    body: any = {},
-    method: 'get' | 'post' | 'put' | 'delete' = 'get'
-  ): Observable<any> {
-
-    const fullUrl = `${this.baseUrl}${url}`;
-
-    switch (method) {
-      case 'post':
-        return this.http.post(fullUrl, body);
-      case 'put':
-        return this.http.put(fullUrl, body);
-      case 'delete':
-        return this.http.delete(fullUrl);
-      default:
-        return this.http.get(fullUrl);
-    }
+  constructor() {
+    // se revisa antes de la primera navegación porque los guards necesitan saber si hay sesión
+    this.loadSesion();
   }
-  
-  login(credentials: { username: string; password: string }): Observable<any> {
-    return this.http.post(`${this.baseUrl}/api/auth/login/`, credentials).pipe(
-      tap((response: any) => {                      
-        if (isPlatformBrowser(this.platformId)) {  
+
+  login(credentials: { username: string; password: string }): Observable<{ token: string; user: Usuario }> {
+    return this.http.post<{ token: string; user: Usuario }>(`${this.baseUrl}/login/`, credentials).pipe(
+      tap(response => {
+        if (this.enNavegador) {
           localStorage.setItem('token', response.token);
           localStorage.setItem('user', JSON.stringify(response.user));
         }
@@ -49,32 +38,50 @@ export class AuthService {
       })
     );
   }
-  loadSesion(): void{
-    if (isPlatformBrowser(this.platformId)) {
-      const token = localStorage.getItem('token');
-      const user = localStorage.getItem('user');
-      if (token && user) {
-        this.currentUser.set(JSON.parse(user));
-      }
+
+  /** consulta al servidor si el token guardado sigue siendo de un admin */
+  verificar(): Observable<{ user: Usuario }> {
+    return this.http.get<{ user: Usuario }>(`${this.baseUrl}/me/`);
+  }
+
+  private loadSesion(): void {
+    if (!this.enNavegador) return;
+    const user = localStorage.getItem('user');
+    if (!this.token() || !user) return;
+    try {
+      this.currentUser.set(JSON.parse(user));
+    } catch {
+      this.limpiarSesion();
     }
   }
+
+  /** invalida el token en el servidor, si falla igual se cierra la sesión local */
   logout(): void {
-    if (isPlatformBrowser(this.platformId)) {        
+    const token = this.token();
+    if (token) {
+      const headers = new HttpHeaders({ Authorization: `Token ${token}` });
+      this.http.post(`${this.baseUrl}/logout/`, {}, { headers }).subscribe({ error: () => {} });
+    }
+    this.limpiarSesion();
+  }
+
+  limpiarSesion(): void {
+    if (this.enNavegador) {
       localStorage.removeItem('token');
-      localStorage.removeItem('user');               
+      localStorage.removeItem('user');
     }
     this.currentUser.set(null);
   }
 
-  isLoggedIn(): boolean{
-    return this.currentUser() 
+  token(): string | null {
+    return this.enNavegador ? localStorage.getItem('token') : null;
+  }
+
+  isLoggedIn(): boolean {
+    return this.currentUser() !== null;
   }
 
   isAdmin(): boolean {
-  const userStr = localStorage.getItem('user');
-  if (!userStr) return false;
-  const user = JSON.parse(userStr);
-  return user.is_staff || user.is_superuser || user.role === 'admin';
-}
-
+    return this.token() !== null && this.currentUser()?.is_staff === true;
+  }
 }
