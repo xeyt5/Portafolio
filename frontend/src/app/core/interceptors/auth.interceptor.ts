@@ -10,7 +10,7 @@ import { AuthService } from '../services/auth/auth.service';
  * para que un token vencido en el navegador no le rompa la página a los visitantes
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!req.url.startsWith(environment.apiUrl) || req.url.endsWith('/api/auth/login/')) {
+  if (!req.url.startsWith(`${environment.apiUrl}/api/`) ||req.url.endsWith('/api/auth/login/')) {
     return next(req);
   }
 

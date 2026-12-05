@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: always
+    environment:
+      DJANGO_ALLOWED_HOSTS: "*"
+      # agrega aquí tu dominio o IP si vas a usar /admin, ej. http://141.11.237.92
+      DJANGO_CSRF_TRUSTED_ORIGINS: ""
+    volumes:
+      - datos:/data
+
+  web:
+    build: ./frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    volumes:
+      - datos:/data:ro
+
+volumes:
+  datos:
